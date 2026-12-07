@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<title>إدارة محل الإلكترونيات</title>
+<style>
+:root{--bg:#f4f6fb;--ink:#0f172a;--mut:#64748b;--pri:#2563eb;--pri2:#1d4ed8;--ok:#16a34a;--bad:#dc2626;--warn:#f59e0b;--card:#fff;--line:#e5e9f2}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:"Segoe UI",Tahoma,system-ui,Arial,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:90px}
+header{background:linear-gradient(135deg,#0f172a,#1e3a8a 60%,#2563eb);color:#fff;padding:18px 16px 54px;border-radius:0 0 26px 26px}
+header h1{margin:0;font-size:20px}header p{margin:4px 0 0;font-size:13px;opacity:.75}
+main{max-width:720px;margin:-38px auto 0;padding:0 12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:var(--card);border-radius:16px;padding:12px 8px;text-align:center;box-shadow:0 4px 14px #0f172a14}
+.stat b{display:block;font-size:19px}.stat span{font-size:12px;color:var(--mut)}
+.stat.w b{color:var(--bad)}
+.search{display:flex;gap:8px;margin:14px 0 6px}
+input,select,textarea{width:100%;padding:13px 14px;font-size:16px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font-family:inherit;color:var(--ink)}
+input:focus,select:focus{outline:none;border-color:var(--pri)}
+label{font-size:13px;color:var(--mut);display:block;margin:10px 0 2px}
+.btn{padding:14px;border:0;border-radius:12px;font-size:16px;font-weight:600;background:var(--pri);color:#fff;width:100%;font-family:inherit}
+.btn:active{background:var(--pri2)}.btn.g{background:var(--ok)}.btn.s{background:#e8edf6;color:var(--ink)}
+.icon{width:50px;flex:none;border:0;border-radius:12px;background:#e8edf6;font-size:20px}
+.item{background:var(--card);border-radius:16px;padding:14px;margin:10px 0;box-shadow:0 2px 10px #0f172a10;border-right:5px solid var(--ok)}
+.item.low{border-right-color:var(--bad)}.item.mid{border-right-color:var(--warn)}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.item h3{margin:0;font-size:17px}.price{font-size:13px;color:var(--mut);margin-top:4px}
+.badge{font-size:12px;padding:3px 9px;border-radius:20px;background:#fee2e2;color:var(--bad);white-space:nowrap}
+.badge.ok{background:#dcfce7;color:var(--ok)}
+.ctl{display:flex;align-items:center;gap:10px;margin-top:12px}
+.ctl .q{font-size:24px;font-weight:700;min-width:44px;text-align:center}
+.ctl button{width:44px;height:44px;border:0;border-radius:12px;background:#e8edf6;font-size:22px;font-weight:700}
+.ctl .sp{flex:1}.ctl .sm{font-size:18px;width:40px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;box-shadow:0 -4px 16px #0f172a14;padding-bottom:env(safe-area-inset-bottom);z-index:10}
+nav button{flex:1;border:0;background:none;padding:10px 0 9px;font-size:12px;color:var(--mut);font-family:inherit}
+nav button.on{color:var(--pri);font-weight:700}
+.fab{position:fixed;left:16px;bottom:84px;width:58px;height:58px;border-radius:50%;border:0;background:var(--pri);color:#fff;font-size:30px;box-shadow:0 6px 18px #2563eb66;z-index:9}
+.modal{position:fixed;inset:0;background:#0f172a99;z-index:20;display:flex;align-items:flex-end}
+.sheet{background:#fff;width:100%;max-width:720px;margin:auto;border-radius:24px 24px 0 0;padding:18px;max-height:92vh;overflow:auto}
+.sheet h2{margin:0 0 4px;font-size:18px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hide{display:none!important}
+.empty{text-align:center;color:var(--mut);padding:36px 10px}
+.card{background:var(--card);border-radius:16px;padding:14px;margin:10px 0;box-shadow:0 2px 10px #0f172a10}
+.sale{display:flex;justify-content:space-between;gap:8px}.sale small{color:var(--mut)}
+.pos{color:var(--ok);font-weight:700}
+#toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 18px;border-radius:24px;z-index:30;font-size:14px;opacity:0;transition:.25s;pointer-events:none}
+#toast.on{opacity:1}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.icon svg{width:22px}nav button svg{display:block;margin:0 auto 3px;width:24px;height:24px}.fab svg{width:28px;height:28px;margin:auto}.ctl svg{width:20px;height:20px;margin:auto}.btn{display:flex;align-items:center;justify-content:center;gap:8px}.empty svg{width:48px;height:48px;opacity:.35;display:block;margin:0 auto 10px}.badge svg{display:none}
+</style></head><body>
+<header><h1>إدارة محل الإلكترونيات</h1><p id="date"></p></header>
+<main>
+<section id="p1">
+ <div class="stats"><div class="stat"><b id="cnt">0</b><span>صنف</span></div><div class="stat"><b id="val">0</b><span>قيمة المخزون</span></div><div class="stat w"><b id="lowc">0</b><span>قرب يخلص</span></div></div>
+ <div class="search"><input id="q" placeholder="ابحث عن صنف..." oninput="render()"><button class="icon" onclick="voice('q')" data-i="mic"></button></div>
+ <div id="list"></div>
+</section>
+<section id="p2" class="hide">
+ <div class="card"><h3 style="margin:0 0 4px">تسجيل عملية بيع</h3>
+ <label>الصنف</label><select id="sel" onchange="selChg()"></select>
+ <div class="two"><div><label>العدد</label><input id="sq" type="number" inputmode="numeric" value="1" min="1"></div><div><label>سعر البيع للقطعة</label><input id="sp" type="number" inputmode="decimal"></div></div>
+ <div style="margin-top:14px"><button class="btn g" onclick="sell()"><span data-i="check"></span>تسجيل البيع</button></div></div>
+</section>
+<section id="p3" class="hide">
+ <div class="stats" style="grid-template-columns:1fr 1fr"><div class="stat"><b id="dt">0</b><span>مبيعات اليوم (جنيه)</span></div><div class="stat"><b id="dp" class="pos">0</b><span>ربح اليوم (جنيه)</span></div></div>
+ <div id="sales"></div>
+ <div class="card"><h3 style="margin:0 0 8px">نسخة احتياطية</h3>
+ <button class="btn s" onclick="exp()"><span data-i="down"></span>حفظ نسخة احتياطية</button>
+ <label>استرجاع نسخة</label><input type="file" id="f" accept=".json" onchange="imp(event)">
+ <p style="font-size:12px;color:var(--mut)">البيانات محفوظة على موبايلك. خد نسخة احتياطية من وقت للتاني.</p></div>
+</section>
+</main>
+<button class="fab" id="fab" onclick="openForm()" data-i="plus"></button>
+<nav><button id="t1" class="on" onclick="tab(1)"><span data-i="box"></span>المخزون</button><button id="t2" onclick="tab(2)"><span data-i="cart"></span>بيع</button><button id="t3" onclick="tab(3)"><span data-i="chart"></span>المبيعات</button></nav>
+<div class="modal hide" id="modal"><div class="sheet">
+ <h2 id="mt">صنف جديد</h2>
+ <label>اسم الصنف</label><div class="search" style="margin:0"><input id="n" placeholder="مثال: شاحن سامسونج 25 وات"><button class="icon" onclick="voice('n')" data-i="mic"></button></div>
+ <div class="two"><div><label>العدد</label><input id="c" type="number" inputmode="numeric"></div><div><label>تنبيه عند أقل من</label><input id="min" type="number" inputmode="numeric" placeholder="2"></div>
+ <div><label>سعر الشراء</label><input id="b" type="number" inputmode="decimal"></div><div><label>سعر البيع</label><input id="s" type="number" inputmode="decimal"></div></div>
+ <div class="two" style="margin-top:16px"><button class="btn" onclick="save()">حفظ</button><button class="btn s" onclick="closeForm()">إلغاء</button></div>
+</div></div>
+<div id="toast"></div>
+<script>
+const IC={
+box:'<svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>',
+cart:'<svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.6"/><circle cx="18" cy="20" r="1.6"/><path d="M2 3h3l2.7 11.4a2 2 0 002 1.6h8.1a2 2 0 002-1.5L21 7H6"/></svg>',
+chart:'<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+minus:'<svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg>',
+edit:'<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg>',
+trash:'<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
+mic:'<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>',
+search:'<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
+down:'<svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>',
+warn:'<svg viewBox="0 0 24 24"><path d="M12 3l10 18H2L12 3zM12 10v5M12 18v.5"/></svg>',
+check:'<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>'};
+const ic=n=>IC[n];
+document.querySelectorAll('[data-i]').forEach(e=>e.insertAdjacentHTML('afterbegin',ic(e.dataset.i)));
+let D=JSON.parse(localStorage.getItem('shop')||'{"items":[],"sales":[]}'),ed=null;
+const $=id=>document.getElementById(id);
+const fmt=n=>(+n).toLocaleString('en-US',{maximumFractionDigits:2});
+function store(){localStorage.setItem('shop',JSON.stringify(D))}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1800)}
+function tab(n){for(let i=1;i<4;i++){$('p'+i).classList.toggle('hide',i!=n);$('t'+i).classList.toggle('on',i==n)}$('fab').classList.toggle('hide',n!=1);if(n==2)fillSel();if(n==3)renderSales()}
+function openForm(i){ed=i??null;const x=i!=null?D.items[i]:{};$('mt').textContent=i!=null?'تعديل الصنف':'صنف جديد';
+$('n').value=x.name||'';$('c').value=x.qty??'';$('b').value=x.buy??'';$('s').value=x.sell??'';$('min').value=x.min??'';$('modal').classList.remove('hide')}
+function closeForm(){$('modal').classList.add('hide');ed=null}
+function save(){const name=$('n').value.trim();if(!name)return toast('اكتب اسم الصنف');
+const o={name,qty:+$('c').value||0,buy:+$('b').value||0,sell:+$('s').value||0,min:$('min').value===''?2:+$('min').value};
+if(ed!=null)D.items[ed]=o;else D.items.unshift(o);store();closeForm();render();toast('تم الحفظ')}
+function adj(i,d){D.items[i].qty=Math.max(0,D.items[i].qty+d);store();render()}
+function del(i){if(confirm('حذف '+D.items[i].name+'؟')){D.items.splice(i,1);store();render()}}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function render(){const q=$('q').value.trim().toLowerCase();let v=0,l=0,h='';
+D.items.forEach((x,i)=>{v+=x.qty*x.buy;const low=x.qty<=x.min;if(low)l++;
+if(q&&!x.name.toLowerCase().includes(q))return;
+h+=`<div class="item ${low?'low':''}"><div class="top"><div><h3>${esc(x.name)}</h3><div class="price">شراء ${fmt(x.buy)} · بيع ${fmt(x.sell)} · ربح ${fmt(x.sell-x.buy)}</div></div><span class="badge ${low?'':'ok'}">${low?(x.qty==0?'خلص':'قرب يخلص'):'متوفر'}</span></div>
+<div class="ctl"><button onclick="adj(${i},-1)">${IC.minus}</button><span class="q">${x.qty}</span><button onclick="adj(${i},1)">${IC.plus}</button><span class="sp"></span><button class="sm" onclick="openForm(${i})">${IC.edit}</button><button class="sm" onclick="del(${i})">${IC.trash}</button></div></div>`});
+$('list').innerHTML=h||'<div class="empty">'+IC.box+'<br>مفيش أصناف لسه<br>دوس على + عشان تضيف أول صنف</div>';
+$('cnt').textContent=D.items.length;$('val').textContent=fmt(v);$('lowc').textContent=l}
+function fillSel(){$('sel').innerHTML=D.items.map((x,i)=>`<option value="${i}">${esc(x.name)} (متاح ${x.qty})</option>`).join('');selChg()}
+function selChg(){const x=D.items[$('sel').value];if(x)$('sp').value=x.sell}
+function sell(){const x=D.items[$('sel').value];if(!x)return toast('أضف صنف الأول');const q=+$('sq').value||1,p=+$('sp').value||0;
+if(q>x.qty&&!confirm('العدد أكبر من المتاح. كمل؟'))return;x.qty=Math.max(0,x.qty-q);
+D.sales.unshift({t:Date.now(),name:x.name,q,p,profit:(p-x.buy)*q});store();$('sq').value=1;fillSel();render();toast('تم تسجيل البيع')}
+function renderSales(){const today=new Date().toDateString();let t=0,pr=0,h='';
+D.sales.forEach(s=>{const d=new Date(s.t);if(d.toDateString()==today){t+=s.p*s.q;pr+=s.profit}
+h+=`<div class="card sale"><div><b>${esc(s.name)}</b> × ${s.q}<br><small>${d.toLocaleString('ar-EG')}</small></div><div style="text-align:left"><b>${fmt(s.p*s.q)}</b><br><small class="pos">+${fmt(s.profit)}</small></div></div>`});
+$('dt').textContent=fmt(t);$('dp').textContent=fmt(pr);$('sales').innerHTML=h||'<div class="empty">'+IC.cart+'<br>مفيش مبيعات لسه</div>'}
+function exp(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));a.download='shop-backup.json';a.click()}
+function imp(e){const r=new FileReader();r.onload=()=>{try{D=JSON.parse(r.result);store();render();toast('تم الاسترجاع')}catch(_){toast('ملف غلط')}};r.readAsText(e.target.files[0])}
+function voice(id){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return toast('المتصفح لا يدعم الصوت');
+const r=new R();r.lang='ar-EG';r.onresult=e=>{$(id).value=e.results[0][0].transcript;if(id=='q')render()};r.onerror=()=>toast('الصوت محتاج نت وإذن الميكروفون');r.start();toast('اتكلم دلوقتي...')}
+$('date').textContent=new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});
+render();
+</script></body></html>
