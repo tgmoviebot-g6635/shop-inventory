@@ -58,7 +58,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 <section id="p2" class="hide">
  <div class="card"><h3 style="margin:0 0 4px">تسجيل عملية بيع</h3>
  <label>الصنف</label><select id="sel" onchange="selChg()"></select>
- <div class="two"><div><label>العدد</label><input id="sq" type="number" inputmode="numeric" value="1" min="1"></div><div><label>سعر البيع للقطعة</label><input id="sp" type="number" inputmode="decimal"></div></div>
+ <div class="two"><div><label>العدد</label><input id="sq" type="number" inputmode="numeric" value="1" min="1" step="1"></div><div><label>سعر البيع للقطعة</label><input id="sp" type="number" inputmode="decimal"></div></div>
  <div style="margin-top:14px"><button class="btn g" onclick="sell()"><span data-i="check"></span>تسجيل البيع</button></div></div>
 </section>
 <section id="p3" class="hide">
@@ -120,15 +120,28 @@ $('list').innerHTML=h||'<div class="empty">'+IC.box+'<br>مفيش أصناف ل�
 $('cnt').textContent=D.items.length;$('val').textContent=fmt(v);$('lowc').textContent=l}
 function fillSel(){$('sel').innerHTML=D.items.map((x,i)=>`<option value="${i}">${esc(x.name)} (متاح ${x.qty})</option>`).join('');selChg()}
 function selChg(){const x=D.items[$('sel').value];if(x)$('sp').value=x.sell}
-function sell(){const x=D.items[$('sel').value];if(!x)return toast('أضف صنف الأول');const q=+$('sq').value||1,p=+$('sp').value||0;
-if(q>x.qty&&!confirm('العدد أكبر من المتاح. كمل؟'))return;x.qty=Math.max(0,x.qty-q);
-D.sales.unshift({t:Date.now(),name:x.name,q,p,profit:(p-x.buy)*q});store();$('sq').value=1;fillSel();render();toast('تم تسجيل البيع')}
+function sell(){const x=D.items[$('sel').value];if(!x)return toast('أضف صنف الأول');
+const qs=$('sq').value.trim(),q=Number(qs),p=Number($('sp').value);
+if(qs===''||!Number.isInteger(q)||q<1)return toast('العدد لازم يكون رقم صحيح أكبر من صفر');
+if(q>x.qty)return toast('العدد أكبر من المتاح ('+x.qty+')');
+if($('sp').value.trim()===''||!isFinite(p)||p<0)return toast('اكتب سعر بيع صحيح');
+x.qty-=q;D.sales.unshift({t:Date.now(),name:x.name,q,p,profit:(p-x.buy)*q});store();$('sq').value=1;fillSel();render();toast('تم تسجيل البيع')}
 function renderSales(){const today=new Date().toDateString();let t=0,pr=0,h='';
 D.sales.forEach(s=>{const d=new Date(s.t);if(d.toDateString()==today){t+=s.p*s.q;pr+=s.profit}
 h+=`<div class="card sale"><div><b>${esc(s.name)}</b> × ${s.q}<br><small>${d.toLocaleString('ar-EG')}</small></div><div style="text-align:left"><b>${fmt(s.p*s.q)}</b><br><small class="pos">+${fmt(s.profit)}</small></div></div>`});
 $('dt').textContent=fmt(t);$('dp').textContent=fmt(pr);$('sales').innerHTML=h||'<div class="empty">'+IC.cart+'<br>مفيش مبيعات لسه</div>'}
 function exp(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));a.download='shop-backup.json';a.click()}
-function imp(e){const r=new FileReader();r.onload=()=>{try{D=JSON.parse(r.result);store();render();toast('تم الاسترجاع')}catch(_){toast('ملف غلط')}};r.readAsText(e.target.files[0])}
+const num=v=>typeof v==='number'&&isFinite(v);
+function valid(d){if(!d||typeof d!=='object'||Array.isArray(d)||!Array.isArray(d.items)||!Array.isArray(d.sales))return false;
+return d.items.every(x=>x&&typeof x.name==='string'&&x.name.trim()&&num(x.qty)&&x.qty>=0&&Number.isInteger(x.qty)&&num(x.buy)&&x.buy>=0&&num(x.sell)&&x.sell>=0&&num(x.min)&&x.min>=0)
+&&d.sales.every(s=>s&&typeof s.name==='string'&&num(s.t)&&num(s.q)&&s.q>0&&num(s.p)&&s.p>=0&&num(s.profit))}
+function imp(e){const inp=e.target,f=inp.files[0];if(!f)return;const r=new FileReader();
+r.onerror=()=>{toast('تعذر قراءة الملف');inp.value=''};
+r.onload=()=>{let d;try{d=JSON.parse(r.result)}catch(_){toast('ملف غلط، مفيش حاجة اتغيرت');inp.value='';return}
+if(!valid(d)){toast('الملف مش نسخة احتياطية صحيحة، مفيش حاجة اتغيرت');inp.value='';return}
+if(confirm('هيتم استبدال كل البيانات الحالية ('+D.items.length+' صنف، '+D.sales.length+' بيع) بالنسخة دي ('+d.items.length+' صنف، '+d.sales.length+' بيع). كمل؟')){
+D={items:d.items,sales:d.sales};store();render();renderSales();toast('تم الاسترجاع')}
+inp.value=''};r.readAsText(f)}
 function voice(id){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return toast('المتصفح لا يدعم الصوت');
 const r=new R();r.lang='ar-EG';r.onresult=e=>{$(id).value=e.results[0][0].transcript;if(id=='q')render()};r.onerror=()=>toast('الصوت محتاج نت وإذن الميكروفون');r.start();toast('اتكلم دلوقتي...')}
 $('date').textContent=new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});
